@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+
+/* Couleurs et polices du thème « laine et feutrine » (utilisables en classes : bg-creme, text-brun, font-titre...) */
+@theme {
+  --color-feutre: #8f2723;
+  --color-feutre-fonce: #5a1512;
+  --color-sapin: #46664a;
+  --color-sapin-fonce: #2f4a33;
+  --color-creme: #f8eedf;
+  --color-laine: #f3e3c8;
+  --color-or: #f0c36d;
+  --color-brun: #4a2c22;
+  --color-rouge: #b53a32;
+  --font-titre: 'Dancing Script Variable', cursive;
+  --font-texte: 'Nunito Variable', system-ui, sans-serif;
+}
+
+:root {
+  /* Grain de la feutrine : un bruit généré par un petit SVG (feTurbulence), posé par-dessus les couleurs */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Le même grain, plus léger, pour la feutrine crème */
+  --grain-leger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+body {
+  font-family: var(--font-texte);
+  color: var(--color-creme);
+  background-color: var(--color-feutre-fonce);
+  min-height: 100svh;
+}
+
+/* Contour bien visible quand on navigue au clavier */
+:focus-visible {
+  outline: 3px solid var(--color-or);
+  outline-offset: 4px;
+}
+
+/* ---------- Composants réutilisés (dans @layer components : les classes Tailwind peuvent les modifier) ---------- */
+@layer components {
+  /* Carte en feutrine crème, avec une couture rouge tout autour (contour en pointillés, à l'intérieur) */
+  .carte {
+    color: var(--color-brun);
+    background: var(--grain-leger), var(--color-creme);
+    border-radius: 2rem;
+    outline: 2px dashed rgb(181 58 50 / 0.55);
+    outline-offset: -12px;
+    box-shadow: 0 20px 45px rgb(40 5 0 / 0.45);
+  }
+
+  /* Bouton en feutrine verte, cousu en crème */
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.2rem;
+    padding: 0.7rem 1.9rem;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--color-creme);
+    background: var(--grain), var(--color-sapin);
+    outline: 2px dashed rgb(248 238 223 / 0.65);
+    outline-offset: -7px;
+    box-shadow:
+      0 5px 0 var(--color-sapin-fonce),
+      0 12px 22px rgb(30 5 0 / 0.35);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+    cursor: pointer;
+  }
+  .bouton:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .bouton:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      0 1px 0 var(--color-sapin-fonce),
+      0 4px 10px rgb(30 5 0 / 0.35);
+  }
+  .bouton:disabled {
+    filter: grayscale(0.8);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  /* Variante crème (boutons secondaires), cousue en rouge */
+  .bouton-creme {
+    color: var(--color-brun);
+    background: var(--grain-leger), var(--color-creme);
+    outline-color: rgb(181 58 50 / 0.55);
+    box-shadow:
+      0 5px 0 #d6bfa0,
+      0 12px 22px rgb(30 5 0 / 0.3);
+  }
+  .bouton-creme:active:not(:disabled) {
+    box-shadow:
+      0 1px 0 #d6bfa0,
+      0 4px 10px rgb(30 5 0 / 0.3);
+  }
+
+  /* Champ de saisie */
+  .champ {
+    min-height: 3.2rem;
+    border: 2px solid #e2cdb0;
+    border-radius: 1rem;
+    background: white;
+    padding: 0.5rem 1rem;
+    font-size: 1.1rem;
+  }
+  .champ:focus {
+    border-color: var(--color-sapin);
+    outline: none;
+  }
+
+  /* Étiquette en feutrine (prénoms) : la couleur de fond est donnée en style dans le JSX */
+  .etiquette {
+    background-color: var(--fond, var(--color-sapin)); /* --fond : la couleur donnée dans le JSX */
+    background-image: var(--grain);
+    border-radius: 0.9rem;
+    outline: 2px dashed rgb(248 238 223 / 0.6);
+    outline-offset: -5px;
+    box-shadow: 0 6px 12px rgb(40 5 0 / 0.3);
+  }
+}
+
+/* ---------- Fond : feutrine rouge éclairée par une lumière dorée ---------- */
+.fond-feutre {
+  background:
+    var(--grain),
+    radial-gradient(ellipse 70% 55% at 50% 18%, rgb(240 175 95 / 0.45), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, var(--color-feutre) 30%, var(--color-feutre-fonce) 100%);
+}
+
+/* Paillettes dorées floues qui montent doucement dans la lumière (position et délai donnés en style dans le JSX) */
+.paillette {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 215 140 / 0.8), rgb(255 200 120 / 0) 70%);
+  animation: paillette 9s ease-in-out infinite;
+}
+@keyframes paillette {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+}
+
+/* Le tissu vert en haut de l'écran se balance très doucement */
+.drape {
+  transform-origin: top left;
+  animation: balance 7s ease-in-out infinite alternate;
+}
+@keyframes balance {
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* Ombre portée sous les dessins : le fil et la feutrine ont l'air cousus sur le tissu */
+.ombre-fil {
+  filter: drop-shadow(0 3px 2px rgb(45 5 5 / 0.5));
+}
+
+/* Grand titre manuscrit qui brille doucement */
+.titre-lumineux {
+  font-family: var(--font-titre);
+  font-weight: 700;
+  color: var(--color-creme);
+  text-shadow:
+    0 0 30px rgb(240 195 109 / 0.5),
+    0 3px 0 rgb(60 10 5 / 0.45);
+}
+
+/* Fil d'une guirlande : une ligne en haut de chaque élément, elles se suivent et forment un seul fil */
+.guirlande > li {
+  background: linear-gradient(var(--color-rouge), var(--color-rouge)) top / 100% 3px no-repeat;
+}
+/* Morceau d'étagère en feutrine verte sous chaque cadeau (la couture : un dégradé répété en pointillés) */
+.etagere {
+  display: block;
+  align-self: stretch;
+  height: 16px;
+  background:
+    linear-gradient(to right, rgb(248 238 223 / 0.6) 50%, transparent 50%) center / 12px 2px repeat-x,
+    var(--grain),
+    var(--color-sapin);
+  box-shadow: 0 8px 10px rgb(40 5 0 / 0.35);
+}
+
+/* Petite ficelle qui relie l'étiquette au fil */
+.ficelle {
+  width: 2px;
+  height: 1rem;
+  margin-inline: auto;
+  background: var(--color-rouge);
+}
+
+/* ---------- « Cadeau » : nouveautés de CSS Wrapped 2026 ----------
+   Chaque nouveauté est un bonus : un navigateur qui ne la connaît pas garde le style d'avant. */
+
+/* 1. flex-wrap: balance : les lignes sont équilibrées (5 cadeaux → 3 + 2 au lieu de 4 + 1).
+   Sans support, la valeur est ignorée et la classe Tailwind flex-wrap (wrap) reste active. */
+.lignes-equilibrees {
+  flex-wrap: balance;
+}
+
+/* 2. contrast-color() : le navigateur choisit tout seul un texte noir ou blanc, lisible sur la couleur du fond */
+@supports (color: contrast-color(red)) {
+  @layer components {
+    .etiquette {
+      color: contrast-color(var(--fond, var(--color-sapin)));
+    }
+  }
+}
+
+/* 3. Animation pilotée par le défilement, en CSS pur (animation-timeline: scroll()) :
+   un fil de laine en haut de l'histoire s'allonge à mesure qu'on descend dans la page. */
+.fil-lecture {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 6px;
+  background: repeating-linear-gradient(-50deg, #f1e2c6 0 3px, #c9ae85 3px 5px);
+  transform-origin: left;
+  scale: 0 1;
+}
+@supports (animation-timeline: scroll()) {
+  .fil-lecture {
+    animation: deroule-le-fil linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes deroule-le-fil {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Moins d'animations si l'utilisateur l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+  .paillette,
+  .drape {
+    animation: none;
+  }
+}
