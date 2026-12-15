@@ -142,7 +142,7 @@ function Chapitre({ progression, debut, fin, large, children }) {
   const visibilite = useTransform(opacite, (o) => (o > 0.02 ? 'visible' : 'hidden'))
   const place = large
     ? 'inset-y-0 left-0 flex w-1/2 flex-col justify-center px-[6vw] text-left'
-    : 'inset-x-0 bottom-0 bg-gradient-to-t from-feutre-fonce via-feutre-fonce/90 to-transparent px-6 pt-20 pb-10 text-center'
+    : 'inset-x-0 bottom-0 bg-gradient-to-t from-feutre-fonce via-feutre-fonce/90 to-transparent px-6 pt-20 pb-[12svh] text-center'
   return (
     <motion.div className={`absolute ${place}`} style={{ opacity: opacite, y, visibility: visibilite }}>
       {children}
@@ -332,7 +332,7 @@ export default function Accueil({ onCommencer }) {
             Un conte cousu main
           </motion.p>
           <motion.h1
-            className="titre-lumineux text-7xl leading-tight sm:text-8xl"
+            className="titre-lumineux text-6xl leading-tight min-[380px]:text-7xl sm:text-8xl"
             initial={{ clipPath: 'inset(-30% 100% -30% -10%)' }}
             animate={{ clipPath: 'inset(-30% -10% -30% -10%)' }}
             transition={{ delay: 0.5, duration: 1.4, ease: 'easeInOut' }}
