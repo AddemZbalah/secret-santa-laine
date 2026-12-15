@@ -69,6 +69,7 @@ blender/chat.py               script Blender qui fabrique les 4 calques du chat 
 - Le monde est une grande colonne SVG (500 unités de large, 3 000 de haut) avec 5 étagères en feutrine.
 - Le fil est coupé en **morceaux** (tableau `MORCEAUX`). Chacun a un `debut` et une `fin` : il se dessine pendant cette partie du défilement (`pathLength` de 0 à 1 avec `useTransform`).
 - La pelote est posée au bout du fil : `getPointAtLength()` donne le point du chemin situé à la bonne distance. Elle tourne selon sa position x (elle roule) et rapetisse au fil de l'histoire.
+- **Défilement aimanté** (`utils/useDefilementAimante.js`) : l'histoire est découpée en 5 étapes (début, Père Noël, sapins, cadeaux, cœur). Un seul geste (molette, glissement du doigt, flèche du clavier) suffit : on bloque le défilement normal (`preventDefault`) et on fait défiler la page nous-mêmes jusqu'à l'étape suivante avec `animate()` de Motion. Le dessin a donc le temps de se finir. Si on défile autrement (barre de défilement), la page est attirée vers l'étape la plus proche dès qu'on s'arrête.
 - La **caméra** déplace tout le monde vers le haut, chapitre par chapitre, en gardant la pelote à l'écran.
 - Les dessins (Père Noël, sapin, cadeau, cœur) sont dessinés une fois dans `dessins.js`. La fonction `placer()` les déplace et les agrandit pour les poser sur les étagères.
 - Quand un dessin est fini, sa feutrine (bonnet, barbe, feuillage, boîtes…) apparaît sous le fil.

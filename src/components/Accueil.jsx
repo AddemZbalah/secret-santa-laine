@@ -10,6 +10,7 @@ import {
   useTransform,
 } from 'motion/react'
 import Chat from './Chat'
+import useDefilementAimante from '../utils/useDefilementAimante'
 import { BouleDeLaine, FilDeLaine } from './Pelote'
 import {
   CADEAU,
@@ -90,6 +91,10 @@ const CADEAUX = [
 const CAMERA_TEMPS = [0.05, 0.17, 0.35, 0.43, 0.59, 0.67, 0.82, 0.89]
 const CAMERA_HAUTEUR = [50, 700, 700, 1330, 1330, 1975, 1975, 2560]
 
+// Les étapes du défilement aimanté : le début, puis le moment où chaque dessin est fini
+// (Père Noël, sapins, cadeaux, cœur), feutrine comprise. Un seul geste passe d'une étape à la suivante.
+const ETAPES_HISTOIRE = [0, 0.35, 0.59, 0.82, 1]
+
 // ---------- Petits composants ----------
 
 // Une étagère : une bande de feutrine avec sa couture et son ombre
@@ -142,7 +147,7 @@ function Chapitre({ progression, debut, fin, large, children }) {
   const visibilite = useTransform(opacite, (o) => (o > 0.02 ? 'visible' : 'hidden'))
   const place = large
     ? 'inset-y-0 left-0 flex w-1/2 flex-col justify-center px-[6vw] text-left'
-    : 'inset-x-0 bottom-0 bg-gradient-to-t from-feutre-fonce via-feutre-fonce/90 to-transparent px-6 pt-20 pb-[12svh] text-center'
+    : 'inset-x-0 bottom-0 bg-gradient-to-t from-feutre-fonce via-feutre-fonce/90 to-transparent px-6 pt-20 pb-[8svh] text-center'
   return (
     <motion.div className={`absolute ${place}`} style={{ opacity: opacite, y, visibility: visibilite }}>
       {children}
@@ -213,6 +218,7 @@ export default function Accueil({ onCommencer }) {
   const tape = useMotionValue(0)
   const [auRepos, setAuRepos] = useState(true)
   const calme = useReducedMotion() // l'utilisateur a demandé moins d'animations
+  useDefilementAimante(histoire, ETAPES_HISTOIRE, calme) // un geste = un dessin entier (voir utils/)
   useMotionValueEvent(progression, 'change', (p) => setAuRepos(p < 0.004))
   useEffect(() => {
     if (!auRepos || calme) {
