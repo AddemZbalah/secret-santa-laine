@@ -248,7 +248,7 @@ export default function Accueil({ onCommencer }) {
         {/* Fil de lecture en haut de l'écran : animation CSS pilotée par le défilement (voir .fil-lecture) */}
         <div className="fil-lecture" aria-hidden="true" />
         <svg
-          viewBox={large ? '-540 0 1060 500' : '0 -120 500 900'}
+          viewBox={large ? '-540 0 1060 500' : '0 -40 500 900'}
           preserveAspectRatio={large ? 'xMidYMid meet' : 'xMidYMin meet'}
           className="absolute inset-0 h-full w-full overflow-visible"
           aria-hidden="true"
@@ -385,7 +385,7 @@ export default function Accueil({ onCommencer }) {
 
         <Chapitre progression={progression} debut={0.17} fin={0.35} large={large}>
           <p className="font-extrabold tracking-[0.2em] text-or uppercase">Chapitre 1</p>
-          <h2 className="titre-lumineux text-5xl sm:text-6xl">Le Père Noël est débordé</h2>
+          <h2 className="titre-lumineux text-4xl min-[380px]:text-5xl sm:text-6xl">Le Père Noël est débordé</h2>
           <p className="mt-3 max-w-md text-lg">
             Cette année, il y a bien trop de cadeaux à préparer. Alors la petite pelote déroule une idée…
           </p>
@@ -393,7 +393,7 @@ export default function Accueil({ onCommencer }) {
 
         <Chapitre progression={progression} debut={0.43} fin={0.59} large={large}>
           <p className="font-extrabold tracking-[0.2em] text-or uppercase">Chapitre 2</p>
-          <h2 className="titre-lumineux text-5xl sm:text-6xl">Chacun devient un peu le Père Noël</h2>
+          <h2 className="titre-lumineux text-4xl min-[380px]:text-5xl sm:text-6xl">Chacun devient un peu le Père Noël</h2>
           <p className="mt-3 max-w-md text-lg">
             Au pied du sapin, chaque personne prépare un seul cadeau, pour une seule autre personne.
           </p>
@@ -401,14 +401,14 @@ export default function Accueil({ onCommencer }) {
 
         <Chapitre progression={progression} debut={0.67} fin={0.82} large={large}>
           <p className="font-extrabold tracking-[0.2em] text-or uppercase">Chapitre 3</p>
-          <h2 className="titre-lumineux text-5xl sm:text-6xl">Chut, c'est un secret</h2>
+          <h2 className="titre-lumineux text-4xl min-[380px]:text-5xl sm:text-6xl">Chut, c'est un secret</h2>
           <p className="mt-3 max-w-md text-lg">
             Le tirage au sort décide qui offre à qui. Personne ne sait qui lui fera son cadeau… jusqu'au grand jour.
           </p>
         </Chapitre>
 
         <Chapitre progression={progression} debut={0.92} fin={1} large={large}>
-          <h2 className="titre-lumineux text-5xl sm:text-6xl">À toi de tirer le fil</h2>
+          <h2 className="titre-lumineux text-4xl min-[380px]:text-5xl sm:text-6xl">À toi de tirer le fil</h2>
           <p className="mt-3 max-w-md text-lg">
             Ajoute les prénoms, la pelote s'occupe du tirage. Ensuite, chacun découvre son secret, à son tour.
           </p>
