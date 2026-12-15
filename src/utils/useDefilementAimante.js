@@ -47,11 +47,12 @@ export default function useDefilementAimante(section, etapes, calme) {
         window.scrollTo({ top: cible, behavior: 'instant' })
         return
       }
-      // Plus le morceau de l'histoire est long, plus on prend le temps (entre 1 et 2,3 secondes environ)
+      // Plus le morceau de l'histoire est long, plus on prend le temps (entre 1,4 et 2 secondes environ).
+      // easeOut : ça démarre tout de suite à pleine vitesse, puis ça ralentit en arrivant (comme attiré par un aimant).
       const longueur = section.current.offsetHeight - window.innerHeight
       animation = animate(window.scrollY, cible, {
-        duration: 1 + 3.5 * (distance / longueur),
-        ease: 'easeInOut',
+        duration: 0.9 + 3 * (distance / longueur),
+        ease: 'easeOut',
         onUpdate: (y) => window.scrollTo({ top: y, behavior: 'instant' }),
         onComplete: () => (animation = null),
       })
@@ -70,18 +71,19 @@ export default function useDefilementAimante(section, etapes, calme) {
       allerA(etapeLaPlusProche() + Math.sign(event.deltaY))
     }
 
-    // Écran tactile : on mesure le glissement entre le moment où le doigt se pose et celui où il se lève
+    // Écran tactile : dès que le doigt a glissé de 30 pixels, on part (sans attendre qu'il se lève)
     function quandDoigtSePose(event) {
       departDuDoigt = event.touches[0].clientY
     }
     function quandDoigtBouge(event) {
-      if (event.touches.length === 1) event.preventDefault() // un seul doigt : pas de défilement normal
-    }
-    function quandDoigtSeLeve(event) {
-      if (departDuDoigt === null) return
-      const glissement = departDuDoigt - event.changedTouches[0].clientY // > 0 : le doigt est monté
-      departDuDoigt = null
-      if (!animation && Math.abs(glissement) > 30) allerA(etapeLaPlusProche() + Math.sign(glissement))
+      if (event.touches.length !== 1) return // plusieurs doigts (zoom) : on laisse faire le navigateur
+      event.preventDefault() // un seul doigt : pas de défilement normal
+      if (departDuDoigt === null || animation) return // ce glissement a déjà servi, ou la page défile déjà
+      const glissement = departDuDoigt - event.touches[0].clientY // > 0 : le doigt monte, on descend dans l'histoire
+      if (Math.abs(glissement) > 30) {
+        departDuDoigt = null // un glissement = une seule étape
+        allerA(etapeLaPlusProche() + Math.sign(glissement))
+      }
     }
 
     // Clavier : flèches, Page suivante / précédente, Espace, Début, Fin
@@ -110,7 +112,6 @@ export default function useDefilementAimante(section, etapes, calme) {
     window.addEventListener('wheel', quandMolette, { passive: false })
     window.addEventListener('touchstart', quandDoigtSePose, { passive: true })
     window.addEventListener('touchmove', quandDoigtBouge, { passive: false })
-    window.addEventListener('touchend', quandDoigtSeLeve)
     window.addEventListener('keydown', quandTouche)
     window.addEventListener('scroll', quandLaPageDefile)
 
@@ -119,7 +120,6 @@ export default function useDefilementAimante(section, etapes, calme) {
       window.removeEventListener('wheel', quandMolette)
       window.removeEventListener('touchstart', quandDoigtSePose)
       window.removeEventListener('touchmove', quandDoigtBouge)
-      window.removeEventListener('touchend', quandDoigtSeLeve)
       window.removeEventListener('keydown', quandTouche)
       window.removeEventListener('scroll', quandLaPageDefile)
       clearTimeout(minuteur)

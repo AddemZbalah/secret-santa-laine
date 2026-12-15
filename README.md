@@ -65,7 +65,7 @@ blender/chat.py               script Blender qui fabrique les 4 calques du chat 
 ## L'histoire au défilement (écran 1)
 
 - La section fait 6,5 écrans de haut. À l'intérieur, une scène `sticky` reste collée à l'écran pendant qu'on fait défiler.
-- `useScroll` donne `scrollYProgress` : 0 en haut de l'histoire, 1 en bas. `useSpring` adoucit cette valeur.
+- `useScroll` donne `scrollYProgress` : 0 en haut de l'histoire, 1 en bas. Le texte de chaque chapitre est en bas de l'écran.
 - Le monde est une grande colonne SVG (500 unités de large, 3 000 de haut) avec 5 étagères en feutrine.
 - Le fil est coupé en **morceaux** (tableau `MORCEAUX`). Chacun a un `debut` et une `fin` : il se dessine pendant cette partie du défilement (`pathLength` de 0 à 1 avec `useTransform`).
 - La pelote est posée au bout du fil : `getPointAtLength()` donne le point du chemin situé à la bonne distance. Elle tourne selon sa position x (elle roule) et rapetisse au fil de l'histoire.

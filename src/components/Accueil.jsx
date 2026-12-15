@@ -6,7 +6,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react'
 import Chat from './Chat'
@@ -146,7 +145,7 @@ function Chapitre({ progression, debut, fin, large, children }) {
   const y = useTransform(opacite, [0, 1], [24, 0])
   const visibilite = useTransform(opacite, (o) => (o > 0.02 ? 'visible' : 'hidden'))
   const place = large
-    ? 'inset-y-0 left-0 flex w-1/2 flex-col justify-center px-[6vw] text-left'
+    ? 'inset-y-0 left-0 flex w-1/2 flex-col justify-end px-[6vw] pb-[8svh] text-left'
     : 'inset-x-0 bottom-0 bg-gradient-to-t from-feutre-fonce via-feutre-fonce/90 to-transparent px-6 pt-20 pb-[8svh] text-center'
   return (
     <motion.div className={`absolute ${place}`} style={{ opacity: opacite, y, visibility: visibilite }}>
@@ -174,9 +173,12 @@ export default function Accueil({ onCommencer }) {
   const histoire = useRef(null)
   const guides = useRef([]) // les chemins invisibles des morceaux, pour mesurer
 
-  // scrollYProgress : 0 en haut de l'histoire, 1 en bas. useSpring adoucit les mouvements.
+  // scrollYProgress : 0 en haut de l'histoire, 1 en bas.
+  // Pas besoin de l'adoucir : le défilement aimanté (plus bas) fait déjà défiler la page en douceur.
   const { scrollYProgress } = useScroll({ target: histoire, offset: ['start start', 'end end'] })
-  const progression = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.0005 })
+  // On en fait une simple copie : sinon Motion confie certaines animations au navigateur (ScrollTimeline),
+  // qui refuse nos plages de valeurs (par exemple -0,03 pour faire apparaître le premier texte en fondu).
+  const progression = useTransform(() => scrollYProgress.get())
 
   // Position, taille et rotation de la pelote
   const peloteX = useMotionValue(270)
