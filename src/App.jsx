@@ -21,7 +21,11 @@ function lireSauvegarde() {
 
 export default function App() {
   const [sauvegarde] = useState(lireSauvegarde)
-  const [ecran, setEcran] = useState(sauvegarde.ecran || 'accueil') // 'accueil' | 'participants' | 'tirage'
+  // 'accueil' | 'participants' | 'tirage'. Si la sauvegarde parle du tirage mais n'en contient pas
+  // (données incomplètes), on repart de la saisie des participants.
+  const [ecran, setEcran] = useState(
+    sauvegarde.ecran === 'tirage' && !sauvegarde.tirage?.length ? 'participants' : sauvegarde.ecran || 'accueil',
+  )
   const [participants, setParticipants] = useState(sauvegarde.participants || [])
   const [tirage, setTirage] = useState(sauvegarde.tirage || []) // [{ donneur, receveur }]
   const [vus, setVus] = useState(sauvegarde.vus || []) // prénoms de ceux qui ont ouvert leur cadeau
@@ -55,7 +59,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <Decor />
       <MotifLaine />
-      {ecran !== 'accueil' && <FilAriane ecran={ecran} />}
+      {ecran !== 'accueil' && <FilAriane ecran={ecran} onAller={setEcran} />}
 
       <main>
         {/* mode="wait" : l'ancien écran disparaît avant que le nouveau arrive.

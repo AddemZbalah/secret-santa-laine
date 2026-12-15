@@ -3,12 +3,35 @@ import { AnimatePresence, motion } from 'motion/react'
 import Cadeau from './Cadeau'
 import Revelation from './Revelation'
 import Recapitulatif from './Recapitulatif'
+import Modale from './Modale'
 import { BouleDeLaine } from './Pelote'
 import { couleurDe } from './Participants'
+
+// Les 2 actions qui effacent quelque chose demandent une confirmation (dans une fenêtre animée)
+const CONFIRMATIONS = {
+  refaire: {
+    titre: 'Refaire le tirage ?',
+    texte: 'Chacun aura un nouveau secret. Les cadeaux déjà ouverts seront refermés.',
+    bouton: 'Oui, refaire',
+  },
+  recommencer: {
+    titre: 'Tout recommencer ?',
+    texte: 'Tous les prénoms et le tirage seront effacés.',
+    bouton: 'Oui, tout effacer',
+  },
+}
 
 export default function Tirage({ tirage, vus, onVu, onRefaire, onModifier, onRecommencer }) {
   const [paireOuverte, setPaireOuverte] = useState(null) // { donneur, receveur, couleur } en cours de révélation
   const [recapOuvert, setRecapOuvert] = useState(false)
+  const [confirmation, setConfirmation] = useState(null) // 'refaire', 'recommencer' ou null
+
+  // L'utilisateur a confirmé : on lance l'action demandée
+  function confirmer() {
+    setConfirmation(null)
+    if (confirmation === 'refaire') onRefaire()
+    else onRecommencer()
+  }
 
   function fermerRevelation(aEteVu) {
     if (aEteVu) onVu(paireOuverte.donneur)
@@ -93,10 +116,7 @@ export default function Tirage({ tirage, vus, onVu, onRefaire, onModifier, onRec
         <button className="bouton bouton-creme" onClick={() => setRecapOuvert(true)}>
           Voir le récapitulatif complet
         </button>
-        <button
-          className="bouton bouton-creme"
-          onClick={() => window.confirm('Refaire le tirage ? Chacun aura un nouveau secret.') && onRefaire()}
-        >
+        <button className="bouton bouton-creme" onClick={() => setConfirmation('refaire')}>
           Refaire le tirage
         </button>
         <button className="bouton bouton-creme" onClick={onModifier}>
@@ -104,7 +124,7 @@ export default function Tirage({ tirage, vus, onVu, onRefaire, onModifier, onRec
         </button>
         <button
           className="min-h-11 px-2 font-bold text-creme underline underline-offset-4"
-          onClick={() => window.confirm('Tout effacer et revenir au début ?') && onRecommencer()}
+          onClick={() => setConfirmation('recommencer')}
         >
           Tout recommencer
         </button>
@@ -114,6 +134,21 @@ export default function Tirage({ tirage, vus, onVu, onRefaire, onModifier, onRec
       <AnimatePresence>
         {paireOuverte && <Revelation key="revelation" {...paireOuverte} onFermer={fermerRevelation} />}
         {recapOuvert && <Recapitulatif key="recap" tirage={tirage} onFermer={() => setRecapOuvert(false)} />}
+        {confirmation && (
+          <Modale key="confirmation" titre="Confirmation" onFermer={() => setConfirmation(null)}>
+            <h2 className="font-titre text-4xl font-bold text-rouge">{CONFIRMATIONS[confirmation].titre}</h2>
+            <p className="mt-3 text-lg">{CONFIRMATIONS[confirmation].texte}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              {/* Le bouton prudent a le focus : Entrée ne détruit rien par erreur */}
+              <button autoFocus className="bouton bouton-creme" onClick={() => setConfirmation(null)}>
+                Non, annuler
+              </button>
+              <button className="bouton" onClick={confirmer}>
+                {CONFIRMATIONS[confirmation].bouton}
+              </button>
+            </div>
+          </Modale>
+        )}
       </AnimatePresence>
     </section>
   )

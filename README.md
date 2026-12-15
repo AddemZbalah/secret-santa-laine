@@ -37,10 +37,11 @@ src/
 ├── assets/pelote.webp        la pelote de laine rendue avec Blender
 ├── assets/chat/              le chat tricoté rendu avec Blender, en 4 calques (queue, corps, tête, patte)
 ├── utils/tirage.js           mélange + tirage au sort
+├── utils/useDefilementAimante.js  le défilement aimanté de l'histoire (un geste = un dessin)
 └── components/
     ├── Decor.jsx             fond commun : feutrine rouge, lumière dorée, paillettes, tissus verts
     ├── Pelote.jsx            la pelote, le fil de laine torsadé, et la pelote qui dessine toute seule
-    ├── FilAriane.jsx         les 3 étapes reliées par un fil, la pelote sur l'étape en cours
+    ├── FilAriane.jsx         les 3 étapes reliées par un fil, la pelote sur l'étape en cours (on peut revenir en arrière)
     ├── Accueil.jsx           écran 1 : l'histoire au défilement (étagères, fil, chapitres)
     ├── Chat.jsx              le chat tricoté : 4 calques qui tournent chacun autour de leur pivot
     ├── Participants.jsx      écran 2 : ajout, validation, suppression (guirlande d'étiquettes)
@@ -48,7 +49,7 @@ src/
     ├── Cadeau.jsx            un cadeau en SVG : la feutrine apparaît, le fil fait le tour
     ├── Revelation.jsx        révélation anti-spoiler (le couvercle se soulève, l'étiquette sort)
     ├── Recapitulatif.jsx     vue organisateur protégée
-    └── Modale.jsx            fenêtre réutilisable (Échap pour fermer)
+    └── Modale.jsx            fenêtre réutilisable (Échap, clic sur le fond, piège à focus)
 blender/pelote.py             script Blender qui fabrique l'image de la pelote
 blender/chat.py               script Blender qui fabrique les 4 calques du chat (+ chat.json : tailles et pivots)
 ```
@@ -60,6 +61,9 @@ blender/chat.py               script Blender qui fabrique les 4 calques du chat 
 - **Tirage :** on mélange la liste (algorithme de Fisher-Yates), puis chacun offre au suivant et le dernier au premier. Personne ne peut donc tomber sur lui-même. Les paires sont remises dans l'ordre de saisie : sinon l'ordre des cadeaux à l'écran trahirait le tirage.
 - **Anti-spoiler :** chaque participant clique sur le cadeau à son prénom et confirme « C'est bien toi ? ». Le couvercle se soulève et une étiquette sort avec le prénom. On referme avant de passer l'appareil.
 - **Récapitulatif :** protégé par « Êtes-vous sûr ? Attention aux spoilers ! ». Les paires sont affichées dans l'ordre de la ronde (Léa → Hugo → Inès → … → Léa), reliées par un fil rouge.
+- **Confirmations :** « Refaire le tirage » et « Tout recommencer » ouvrent une fenêtre animée (« Refaire le tirage ? », « Tout recommencer ? »). Le bouton « Non, annuler » a le focus : Entrée ne détruit rien par erreur.
+- **Navigation :** le fil d'Ariane en haut des écrans 2 et 3 permet de revenir à une étape passée. On ne peut pas sauter en avant : le tirage se lance seulement avec « Lancer le tirage ».
+- **Accessibilité des fenêtres :** la touche Tab reste dans la fenêtre (piège à focus), et à la fermeture le focus revient sur l'élément qui l'avait ouverte.
 - **Sauvegarde (bonus) :** un `useEffect` enregistre l'état dans le `localStorage` à chaque changement. Au chargement, on relit cette sauvegarde.
 
 ## L'histoire au défilement (écran 1)
@@ -110,6 +114,7 @@ blender/chat.py               script Blender qui fabrique les 4 calques du chat 
 | Tirage | les cadeaux se cousent l'un après l'autre sur leur étagère (`pathLength`) ; la pelote de progression roule à chaque cadeau ouvert | Motion |
 | Révélation | la boîte tremble, le couvercle se soulève, une étoile sort, étincelles, l'étiquette se balance | Motion |
 | Récapitulatif | les lignes arrivent une par une | Motion |
+| Fenêtres (révélation, récapitulatif, confirmations) | le fond s'assombrit, la fenêtre arrive avec un ressort et repart en rétrécissant | Motion (`AnimatePresence`) |
 | Boutons | le bouton monte au survol, s'enfonce quand on appuie | CSS |
 
 Si l'utilisateur a demandé moins d'animations dans son système : `MotionConfig reducedMotion="user"` calme Motion, le chat ne tapote plus la pelote (`useReducedMotion`), la pelote du sapin affiche directement son dessin (l'histoire, elle, ne bouge que si l'utilisateur fait défiler), et `@media (prefers-reduced-motion: reduce)` arrête les animations CSS.

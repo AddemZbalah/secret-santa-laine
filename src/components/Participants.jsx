@@ -125,7 +125,7 @@ export default function Participants({ participants, setParticipants, onLancer }
                   <button
                     onClick={() => supprimer(p)}
                     aria-label={`Retirer ${p}`}
-                    className="grid h-10 w-10 place-items-center rounded-full text-2xl leading-none transition hover:bg-black/20"
+                    className="grid h-11 w-11 place-items-center rounded-full text-2xl leading-none transition hover:bg-black/20"
                   >
                     ×
                   </button>
