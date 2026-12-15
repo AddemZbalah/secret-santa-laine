@@ -6,7 +6,7 @@ elle tombe d'étagère en étagère
 et son fil dessine le Père Noël, des sapins, des cadeaux puis un cœur. On ajoute ensuite les prénoms, comme des étiquettes
 accrochées à une guirlande, puis chacun ouvre son cadeau cousu au fil pour découvrir en secret à qui il offre quelque chose.
 
-- **Démo en ligne :** à compléter
+- **Démo en ligne :** https://addemzbalah.github.io/secret-santa-laine/
 - **Réalisé par :** à compléter
 
 ## Lancer le projet
